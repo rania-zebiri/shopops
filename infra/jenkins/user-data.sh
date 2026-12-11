@@ -1,0 +1,28 @@
+#!/bin/bash
+set -euxo pipefail
+
+# Swap de 2 Go (la t3.small n'a que 2 Go de RAM)
+fallocate -l 2G /swapfile
+chmod 600 /swapfile
+mkswap /swapfile
+swapon /swapfile
+echo '/swapfile none swap sw 0 0' >> /etc/fstab
+
+# Docker, Git, Java (pour Jenkins)
+dnf install -y docker git java-17-amazon-corretto-headless
+systemctl enable --now docker
+
+# kubectl
+KVER=$(curl -sL https://dl.k8s.io/release/stable.txt)
+curl -sLo /usr/local/bin/kubectl "https://dl.k8s.io/release/$KVER/bin/linux/amd64/kubectl"
+chmod +x /usr/local/bin/kubectl
+
+# Trivy
+curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sh -s -- -b /usr/local/bin
+
+# Jenkins
+curl -fsSL https://pkg.jenkins.io/redhat-stable/jenkins.repo -o /etc/yum.repos.d/jenkins.repo
+rpm --import https://pkg.jenkins.io/redhat-stable/jenkins.io-2023.key
+dnf install -y jenkins
+usermod -aG docker jenkins
+systemctl enable --now jenkins

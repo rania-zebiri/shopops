@@ -9,7 +9,7 @@ swapon /swapfile
 echo '/swapfile none swap sw 0 0' >> /etc/fstab
 
 # Docker, Git, Java (pour Jenkins)
-dnf install -y docker git java-17-amazon-corretto-headless
+dnf install -y docker git java-21-amazon-corretto-headless fontconfig
 systemctl enable --now docker
 
 # kubectl
@@ -25,4 +25,4 @@ curl -fsSL https://pkg.jenkins.io/redhat-stable/jenkins.repo -o /etc/yum.repos.d
 rpm --import https://pkg.jenkins.io/redhat-stable/jenkins.io-2023.key
 dnf install -y jenkins
 usermod -aG docker jenkins
-systemctl enable --now jenkins
+systemctl enable --now jenkins || { journalctl -xeu jenkins --no-pager | tail -40; exit 1; }

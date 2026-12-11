@@ -60,6 +60,7 @@ resource "aws_instance" "jenkins" {
   iam_instance_profile        = data.aws_iam_instance_profile.lab.name
   associate_public_ip_address = true
   user_data                   = file("${path.module}/../jenkins/user-data.sh")
+  user_data_replace_on_change = true
 
   root_block_device {
     volume_size = 20

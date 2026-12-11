@@ -95,3 +95,30 @@ retention Prometheus de 2 jours, et surtout destruction systematique en fin de s
 - Le site est en HTTP (pas de domaine ni de certificat dans le cadre du Lab).
 - Capacite : 2 noeuds t3.medium atteignent leurs limites (memoire, nombre de pods) a 5 replicas de `ui`
   (voir le post-mortem).
+
+## Configuration de Jenkins après `up.sh`
+
+Jenkins tourne sur une instance EC2 recréée à chaque `up.sh` (nouvelle IP publique, affichée en fin de script). Sa configuration est manuelle :
+
+1. Récupérer le mot de passe initial (`/var/lib/jenkins/secrets/initialAdminPassword`) via SSM `send-command` et le copier dans le presse-papiers sans l'afficher. Ouvrir `http://<jenkins_ip>:8080`, le coller, installer les plugins suggérés et créer un compte administrateur.
+2. Ajouter le jeton du compte de service Kubernetes `jenkins-deployer` : Manage Jenkins → Credentials → Global → Add Credentials, type *Secret text*, ID `k8s-deployer-token`. Valeur copiée sans l'afficher :
+   `kubectl get secret jenkins-deployer-token -n retail -o jsonpath='{.data.token}' | base64 -d | pbcopy`
+3. Créer le job *Pipeline* `shopops-ui` : *Pipeline script from SCM*, Git, URL du dépôt GitHub, branche `*/main`, Script Path `Jenkinsfile`, et cocher *GitHub hook trigger for GITScm polling*.
+4. Premier build manuel (Build Now) pour valider : Build, Trivy, Push ECR, Deploy EKS.
+
+### Déclenchement automatique (webhook GitHub)
+
+Dans GitHub : Settings → Webhooks → Add webhook.
+- Payload URL : `http://<jenkins_ip>:8080/github-webhook/`
+- Content type : `application/json`
+- Événement : `push` uniquement
+
+Chaque `git push` sur `main` lance alors le pipeline sans intervention. L'IP de Jenkins change à chaque `up.sh` : l'URL du webhook doit être mise à jour après chaque relance (compromis : pas d'Elastic IP, pour ne pas payer une IP réservée).
+
+### Alerte budget (étape 1 du sujet)
+
+Un budget mensuel de 10 USD (`shopops-10usd`) envoie un e-mail à 80 % de dépense réelle, créé avec `aws budgets create-budget` (adresse e-mail saisie dans une variable du terminal, jamais écrite dans le dépôt).
+
+### URL du site
+
+Le service `ui` est de type LoadBalancer : AWS fournit un nom DNS d'ELB (et non une adresse IP fixe), ce qui est conforme au sujet.

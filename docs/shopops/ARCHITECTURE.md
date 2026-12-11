@@ -21,3 +21,4 @@ Déployer automatiquement la plateforme e-commerce retail-store-sample-app
 ## Règle FinOps
 Rien ne doit tourner entre deux sessions : infra/scripts/down.sh détruit tout,
 infra/scripts/verify-clean.sh vérifie qu'il ne reste rien de facturable.
+

@@ -37,6 +37,8 @@ else
 fi
 
 echo "=== 2/3 terraform destroy ==="
+ACCOUNT="$(aws sts get-caller-identity --query Account --output text)"
+aws s3 rb "s3://shopops-incidents-$ACCOUNT" --force 2>/dev/null || true
 cd "$TF_DIR" || exit 1
 terraform destroy -auto-approve -var 'admin_cidr=0.0.0.0/0'
 

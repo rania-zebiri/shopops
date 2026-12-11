@@ -9,6 +9,8 @@ TF_DIR="$DIR/../terraform"
 K8S_DIR="$DIR/../k8s"
 
 echo "=== 1/5 Terraform apply ==="
+ACCOUNT="$(aws sts get-caller-identity --query Account --output text)"
+aws s3api head-bucket --bucket "shopops-incidents-$ACCOUNT" 2>/dev/null || aws s3api create-bucket --bucket "shopops-incidents-$ACCOUNT" >/dev/null
 MY_IP="$(curl -s https://checkip.amazonaws.com | tr -d '[:space:]')"
 echo "Ton IP publique (SSH autorise uniquement pour elle) : $MY_IP"
 cd "$TF_DIR"

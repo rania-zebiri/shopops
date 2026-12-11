@@ -1,16 +1,9 @@
 data "aws_caller_identity" "current" {}
 
-resource "aws_s3_bucket" "incidents" {
-  bucket        = "shopops-incidents-${data.aws_caller_identity.current.account_id}"
-  force_destroy = true
-}
-
-resource "aws_s3_bucket_public_access_block" "incidents" {
-  bucket                  = aws_s3_bucket.incidents.id
-  block_public_acls       = true
-  block_public_policy     = true
-  ignore_public_acls      = true
-  restrict_public_buckets = true
+# Le bucket S3 est cree/supprime par up.sh / down.sh (et non par Terraform) :
+# une politique du Learner Lab (SCP) interdit a Terraform de lire sa configuration.
+locals {
+  incidents_bucket = "shopops-incidents-${data.aws_caller_identity.current.account_id}"
 }
 
 resource "aws_sns_topic" "alerts" {
@@ -35,7 +28,7 @@ resource "aws_lambda_function" "remediation" {
   environment {
     variables = {
       TABLE_NAME  = aws_dynamodb_table.incidents.name
-      BUCKET_NAME = aws_s3_bucket.incidents.bucket
+      BUCKET_NAME = local.incidents_bucket
     }
   }
 }

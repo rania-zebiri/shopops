@@ -23,8 +23,9 @@ pipeline {
 
     stage('Trivy Security Scan') {
       steps {
-        // exit-code 0 : le scan informe mais ne bloque pas la pipeline
-        sh 'trivy image --severity HIGH,CRITICAL --exit-code 0 --no-progress $IMAGE'
+        // TMPDIR sur le disque : /tmp est en memoire et trop petit pour la base Java de Trivy.
+        // exit-code 0 : le scan informe mais ne bloque pas la pipeline.
+        sh 'TMPDIR=/var/tmp trivy image --scanners vuln --severity HIGH,CRITICAL --exit-code 0 --no-progress $IMAGE'
       }
     }
 
@@ -45,14 +46,16 @@ pipeline {
           kubectl rollout status deployment/ui -n retail --timeout=180s
         '''
       }
+      post {
+        failure {
+          // Retour automatique a la version precedente si le deploiement echoue
+          sh 'kubectl rollout undo deployment/ui -n retail || true'
+        }
+      }
     }
   }
 
   post {
-    failure {
-      // Retour automatique a la version precedente si le deploiement echoue
-      sh 'kubectl rollout undo deployment/ui -n retail || true'
-    }
     always {
       cleanWs()
     }

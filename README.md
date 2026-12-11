@@ -9,6 +9,8 @@ Tout est automatise : infrastructure (Terraform), CI/CD (Jenkins), supervision
 
 Voir `docs/shopops/ARCHITECTURE.md`.
 
+![Architecture ShopOps](docs/shopops/architecture.jpg)
+
 | Couche | Service |
 |---|---|
 | Reseau | VPC, 2 sous-reseaux publics, Internet Gateway (pas de NAT Gateway : economie) |

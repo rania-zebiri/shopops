@@ -8,7 +8,7 @@ Déployer automatiquement la plateforme e-commerce retail-store-sample-app
 | Couche | Service | Rôle |
 |---|---|---|
 | Réseau | VPC, 2 sous-réseaux publics, Internet Gateway | Réseau sans NAT Gateway (économie ~35 $/mois) |
-| Calcul | EKS v1.30 + 2 EC2 t3.medium | Cluster Kubernetes et nœuds de travail |
+| Calcul | EKS v1.35 + 2 EC2 t3.medium | Cluster Kubernetes et nœuds de travail |
 | CI/CD | EC2 t3.small (Jenkins) | Build, scan Trivy, push ECR, déploiement kubectl |
 | Images | ECR | Stockage des images Docker |
 | Données | DynamoDB (shopops-carts, shopops-incidents) | Panier et journal d'incidents |
